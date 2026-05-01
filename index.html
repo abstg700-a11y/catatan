@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Catatan Kas</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background-color: #f2f2f2; }
+    input, button { padding: 5px; margin: 5px; }
+    tr:hover { background-color: #f9f9f9; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<h2>CATATAN KAS HIDAYATUS SIBYAN</h2>
+
+<input type="date" id="tanggal">
+<input type="text" id="tempat" placeholder="Tempat">
+<input type="number" id="pemasukan" placeholder="Pemasukan">
+<input type="number" id="kredit" placeholder="Kredit">
+<button onclick="tambahData()">Tambah</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Tempat</th>
+      <th>Pemasukan</th>
+      <th>Kredit</th>
+      <th>Saldo</th>
+    </tr>
+  </thead>
+  <tbody id="tabelKas"></tbody>
+</table>
+
+<script>
+  let dataKas = JSON.parse(localStorage.getItem("dataKas")) || [];
+
+  function renderTabel() {
+    const tabel = document.getElementById("tabelKas");
+    tabel.innerHTML = "";
+
+    let saldo = 0;
+
+    dataKas.forEach((item, index) => {
+      saldo += item.pemasukan - item.kredit;
+
+      const row = tabel.insertRow();
+
+      row.insertCell(0).innerText = item.tanggal;
+      row.insertCell(1).innerText = item.tempat;
+      row.insertCell(2).innerText = item.pemasukan;
+      row.insertCell(3).innerText = item.kredit;
+      row.insertCell(4).innerText = saldo;
+
+      // === Klik kanan (desktop) ===
+      row.addEventListener("contextmenu", function(e) {
+        e.preventDefault();
+        if (confirm("Hapus data ini?")) {
+          hapusData(index);
+        }
+      });
+
+      // === Tekan & tahan (HP) ===
+      let timer;
+      row.addEventListener("touchstart", function() {
+        timer = setTimeout(() => {
+          if (confirm("Hapus data ini?")) {
+            hapusData(index);
+          }
+        }, 700); // 700ms tahan
+      });
+
+      row.addEventListener("touchend", function() {
+        clearTimeout(timer);
+      });
+    });
+  }
+
+  function tambahData() {
+    const tanggal = document.getElementById("tanggal").value;
+    const tempat = document.getElementById("tempat").value;
+    const pemasukan = parseFloat(document.getElementById("pemasukan").value) || 0;
+    const kredit = parseFloat(document.getElementById("kredit").value) || 0;
+
+    dataKas.push({ tanggal, tempat, pemasukan, kredit });
+
+    localStorage.setItem("dataKas", JSON.stringify(dataKas));
+    renderTabel();
+
+    document.getElementById("tanggal").value = "";
+    document.getElementById("tempat").value = "";
+    document.getElementById("pemasukan").value = "";
+    document.getElementById("kredit").value = "";
+  }
+
+  function hapusData(index) {
+    dataKas.splice(index, 1);
+    localStorage.setItem("dataKas", JSON.stringify(dataKas));
+    renderTabel();
+  }
+
+  renderTabel();
+</script>
+
+</body>
+</html>
